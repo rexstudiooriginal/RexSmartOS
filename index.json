@@ -1,0 +1,7 @@
+{
+    "name": "RexSmartOS",
+    "version": "0.1",
+    "latest": "0.1",
+    "repository": "https://github.com/rexstudiooriginal/RexSmartOS",
+    "plugin_repo": "https://raw.githubusercontent.com/rexstudiooriginal/RexSmartOS/main/index.json"
+}

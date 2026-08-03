@@ -1,0 +1,10 @@
+{
+    "latest": "0.1",
+    "versions": [
+        {
+            "version": "0.1",
+            "file": "releases/v0.1/RexSmartOS-v0.1.zip",
+            "status": "stable"
+        }
+    ]
+}

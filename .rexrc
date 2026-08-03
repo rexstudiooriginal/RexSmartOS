@@ -1,0 +1,6 @@
+REX_NAME="RexSmartOS"
+REX_VERSION="0.1"
+
+REX_REPO="https://raw.githubusercontent.com/rexstudiooriginal/RexSmartOS/main"
+
+REX_HOME="$HOME/.rex"
