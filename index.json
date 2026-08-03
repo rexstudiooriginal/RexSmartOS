@@ -1,0 +1,12 @@
+{
+    "name": "RexSmartOS",
+    "version": "0.1",
+    "channel": "development",
+
+    "repository": "https://github.com/rexstudiooriginal/RexSmartOS",
+
+    "latest": {
+        "version": "0.1",
+        "release": "releases/v0.1/"
+    }
+}

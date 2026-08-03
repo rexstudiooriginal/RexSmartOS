@@ -1,0 +1,9 @@
+{
+    "versions": [
+        {
+            "version": "0.1",
+            "status": "development",
+            "release": "releases/v0.1/"
+        }
+    ]
+}
