@@ -1,7 +1,21 @@
 {
     "name": "RexSmartOS",
     "version": "0.1",
-    "latest": "0.1",
-    "repository": "https://github.com/rexstudiooriginal/RexSmartOS",
-    "plugin_repo": "https://raw.githubusercontent.com/rexstudiooriginal/RexSmartOS/main/index.json"
+
+    "plugins": [
+        {
+            "name": "rex-theme",
+            "version": "1.0",
+            "description": "Custom theme RexSmartOS",
+            "url": "https://raw.githubusercontent.com/rexstudiooriginal/RexSmartOS/main/plugins/rex-theme/install.sh"
+        },
+
+        {
+            "name": "python",
+            "version": "system",
+            "description": "Install Python from Termux package",
+            "type": "termux",
+            "command": "pkg install python"
+        }
+    ]
 }
