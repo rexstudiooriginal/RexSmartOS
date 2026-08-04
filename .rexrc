@@ -1,19 +1,83 @@
 # ============================================================
 # RexSmartOS — Runtime Configuration (.rexrc)
-# Loaded by .bashrc on every session. Config values only.
+# Loaded by .bashrc on every session.
+# Configuration values only.
 # ============================================================
 
-# ── OS Identity ──────────────────────────────────────────────
+
+# ============================================================
+# OS IDENTITY
+# ============================================================
+
 REX_NAME="RexSmartOS"
 REX_VERSION="1.0"
 
-# ── Repository (GitHub Raw URL, no trailing slash) ───────────
-# Ganti USERNAME dan REPO dengan akun GitHub kamu.
+
+# ============================================================
+# MAIN SYSTEM REPOSITORY
+# ============================================================
+
+# Raw GitHub URL RexSmartOS Core
 REX_REPO="https://raw.githubusercontent.com/rexstudiooriginal/RexSmartOS/main"
 
-# ── Local Storage ─────────────────────────────────────────────
+
+# Update endpoint
+REX_UPDATE_URL="${REX_REPO}/version.txt"
+
+
+# ============================================================
+# LOCAL STORAGE
+# ============================================================
+
+# Main Rex runtime directory
 REX_HOME="$HOME/.rex"
 
-# ── Derived Endpoints (auto dari REX_REPO) ───────────────────
-REX_UPDATE_URL="${REX_REPO}/version.txt"
-REX_PLUGIN_URL="${REX_REPO}/plugins"
+# Installed plugins location
+REX_PLUGIN_DIR="${REX_HOME}/plugins"
+
+
+# ============================================================
+# PLUGIN STORE
+# ============================================================
+
+# Official RexSmartOS Plugin Repository
+REX_PLUGIN_REPO="https://raw.githubusercontent.com/rexstudiooriginal/PluginRexOS/main"
+
+
+# Plugin database
+# Contains plugin list, version, author, path
+REX_PLUGIN_INDEX="${REX_PLUGIN_REPO}/index.json"
+
+
+# Plugin download base
+REX_PLUGIN_BASE="${REX_PLUGIN_REPO}"
+
+
+# ============================================================
+# NETWORK SETTINGS
+# ============================================================
+
+# Download timeout
+REX_TIMEOUT="10"
+
+
+# ============================================================
+# FEATURE FLAGS
+# ============================================================
+
+# Enable plugin system
+REX_ENABLE_PLUGINS=true
+
+# Enable update checker
+REX_ENABLE_UPDATE=true
+
+
+# ============================================================
+# DEVELOPER INFO
+# ============================================================
+
+REX_AUTHOR="RexStudioOriginal"
+
+# ============================================================
+# END OF CONFIGURATION
+# ============================================================

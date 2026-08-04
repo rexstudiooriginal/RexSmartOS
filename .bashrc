@@ -278,73 +278,260 @@ rexos-upgrade() {
 # PLUGIN ENGINE
 # ============================================================
 
+# ============================================================
+# PLUGIN ENGINE v2
+# GitHub index.json based
+# ============================================================
+
 plugin() {
     local action="$1"
     local name="$2"
-    local plugin_dir="${REX_HOME:-$HOME/.rex}/plugins"
+
+    local plugin_dir="${REX_PLUGIN_DIR:-${REX_HOME}/plugins}"
+    local index="${REX_PLUGIN_INDEX}"
+    local repo="${REX_PLUGIN_BASE}"
 
     case "$action" in
 
-        install)
-            if [ -z "$name" ]; then
-                printf "  ${C_YELLOW}Usage:${C_RESET} plugin install <name>\n"
-                return 1
-            fi
-            printf "\n  ${C_CYAN}Memasang plugin:${C_RESET} ${C_WHITE}%s${C_RESET}\n\n" "$name"
+        # ----------------------------------------------------
+        # SEARCH PLUGIN STORE
+        # ----------------------------------------------------
+        search)
+
             _rex_dl_init || return 1
 
-            local url="${REX_PLUGIN_URL}/${name}/plugin.sh"
-            local tmp="/tmp/rex_plugin_${name}.sh"
-            local dest="${plugin_dir}/${name}.sh"
+            printf "\n"
+            printf "  ${C_CYAN}${C_BOLD}╔══════════════════════════════╗${C_RESET}\n"
+            printf "  ${C_CYAN}${C_BOLD}║     RexSmartOS Plugin Store  ║${C_RESET}\n"
+            printf "  ${C_CYAN}${C_BOLD}╚══════════════════════════════╝${C_RESET}\n\n"
 
-            _rex_fetch "$url" "$tmp"
 
-            if [ -s "$tmp" ]; then
-                mv "$tmp" "$dest"
-                chmod +x "$dest"
-                # shellcheck source=/dev/null
-                source "$dest"
-                printf "  ${C_GREEN}✔${C_RESET}  Plugin '%s' berhasil dipasang.\n" "$name"
-                printf "  ${C_DIM}Reload: source ~/.bashrc${C_RESET}\n\n"
-            else
-                rm -f "$tmp"
-                printf "  ${C_RED}✘${C_RESET}  Plugin '%s' tidak ditemukan di repo.\n" "$name"
-                printf "  ${C_DIM}URL: %s${C_RESET}\n\n" "$url"
-            fi
-            ;;
+            local data
 
-        remove)
-            if [ -z "$name" ]; then
-                printf "  ${C_YELLOW}Usage:${C_RESET} plugin remove <name>\n"
+            data=$(_rex_fetch "$index")
+
+            if [ -z "$data" ]; then
+                printf "  ${C_RED}✘${C_RESET} Tidak bisa mengambil index plugin.\n\n"
                 return 1
             fi
-            local dest="${plugin_dir}/${name}.sh"
-            if [ -f "$dest" ]; then
-                rm "$dest"
-                printf "  ${C_GREEN}✔${C_RESET}  Plugin '%s' dihapus.\n" "$name"
-                printf "  ${C_DIM}Restart Termux untuk unload sepenuhnya.${C_RESET}\n"
-            else
-                printf "  ${C_YELLOW}!${C_RESET}  Plugin '%s' tidak terpasang.\n" "$name"
-            fi
+
+
+            echo "$data" | jq -r '
+            .plugins[] |
+            "  \(.name)\n   Version : \(.version)\n   Author  : \(.author)\n   \(.description)\n"
+            '
+
             ;;
 
+
+        # ----------------------------------------------------
+        # LIST INSTALLED PLUGIN
+        # ----------------------------------------------------
         list)
-            printf "\n  ${C_WHITE}${C_BOLD}Plugin Terpasang${C_RESET}\n"
-            printf "  ${C_DIM}──────────────────────${C_RESET}\n"
-            local found=0
-            for f in "${plugin_dir}"/*.sh; do
-                [ -f "$f" ] || continue
-                printf "  ${C_GREEN}•${C_RESET}  %s\n" "$(basename "$f" .sh)"
-                found=1
-            done
-            [ "$found" -eq 0 ] && \
-                printf "  ${C_DIM}Belum ada plugin yang terpasang.${C_RESET}\n"
+
             printf "\n"
-            ;;
+            printf "  ${C_CYAN}${C_BOLD}Installed Plugins${C_RESET}\n"
+            printf "  ${C_DIM}────────────────────${C_RESET}\n"
+
+
+            local found=0
+
+
+            for dir in "$plugin_dir"/*; do
+
+                [ -d "$dir" ] || continue
+
+                local info="$dir/info.json"
+
+                if [ -f "$info" ]; then
+
+                    printf "\n"
+                    printf "  ${C_GREEN}✔${C_RESET} %s\n" \
+                    "$(jq -r '.name' "$info")"
+
+                    printf "    Version : %s\n" \
+                    "$(jq -r '.version' "$info")"
+
+                else
+
+                    printf "\n"
+                    printf "  ${C_GREEN}✔${C_RESET} %s\n" \
+                    "$(basename "$dir")"
+
+                fi
+
+                found=1
+
+            done
+
+
+            [ "$found" -eq 0 ] && \
+            printf "  ${C_DIM}Belum ada plugin.${C_RESET}\n"
+
+
+            printf "\n"
+
+        ;;
+
+
+        # ----------------------------------------------------
+        # INSTALL PLUGIN
+        # ----------------------------------------------------
+        install)
+
+            if [ -z "$name" ]; then
+                printf "  Usage: plugin install <name>\n"
+                return 1
+            fi
+
+
+            _rex_dl_init || return 1
+
+
+            mkdir -p "$plugin_dir"
+
+
+            local data
+            data=$(_rex_fetch "$index")
+
+
+            if [ -z "$data" ]; then
+                printf "  ${C_RED}✘${C_RESET} Index gagal dibaca.\n"
+                return 1
+            fi
+
+
+            local path
+            path=$(echo "$data" | jq -r \
+            --arg n "$name" \
+            '.plugins[] | select(.name==$n) | .path')
+
+
+            local main
+            main=$(echo "$data" | jq -r \
+            --arg n "$name" \
+            '.plugins[] | select(.name==$n) | .main')
+
+
+            if [ -z "$path" ] || [ "$path" = "null" ]; then
+
+                printf "  ${C_RED}✘${C_RESET} Plugin tidak ditemukan.\n"
+                return 1
+
+            fi
+
+
+            local target="${plugin_dir}/${name}"
+
+            mkdir -p "$target"
+
+
+            printf "\n"
+            printf "  Installing ${C_WHITE}%s${C_RESET}\n\n" "$name"
+
+
+            _rex_fetch \
+            "${repo}/${path}/${main}" \
+            "${target}/${main}"
+
+
+            _rex_fetch \
+            "${repo}/${path}/info.json" \
+            "${target}/info.json"
+
+
+
+            if [ -s "${target}/${main}" ]; then
+
+                chmod +x "${target}/${main}"
+
+
+                cat > "${target}/.installed" <<EOF
+source=PluginRexOS
+plugin=$name
+installed=$(date)
+EOF
+
+
+                printf "  ${C_GREEN}✔${C_RESET} Plugin berhasil dipasang.\n"
+
+            else
+
+                rm -rf "$target"
+
+                printf "  ${C_RED}✘${C_RESET} Install gagal.\n"
+
+            fi
+
+
+            printf "\n"
+
+        ;;
+
+
+        # ----------------------------------------------------
+        # UNINSTALL
+        # ----------------------------------------------------
+        uninstall)
+
+            if [ -z "$name" ]; then
+                printf "  Usage: plugin uninstall <name>\n"
+                return 1
+            fi
+
+
+            local target="${plugin_dir}/${name}"
+
+
+            if [ -d "$target" ]; then
+
+                rm -rf "$target"
+
+                printf "\n"
+                printf "  ${C_GREEN}✔${C_RESET} Plugin '%s' dihapus.\n\n" "$name"
+
+            else
+
+                printf "\n"
+                printf "  ${C_YELLOW}!${C_RESET} Plugin tidak ditemukan.\n\n"
+
+            fi
+
+        ;;
+
+
+        # ----------------------------------------------------
+        # REINSTALL
+        # ----------------------------------------------------
+        reinstall)
+
+            if [ -z "$name" ]; then
+                printf "  Usage: plugin reinstall <name>\n"
+                return 1
+            fi
+
+
+            plugin uninstall "$name"
+
+            sleep 1
+
+            plugin install "$name"
+
+        ;;
+
 
         *)
-            printf "\n  ${C_YELLOW}Usage:${C_RESET} plugin <install|remove|list> [name]\n\n"
-            ;;
+
+            printf "\n"
+            printf "  ${C_YELLOW}Usage:${C_RESET}\n"
+            printf "    plugin search\n"
+            printf "    plugin list\n"
+            printf "    plugin install <name>\n"
+            printf "    plugin uninstall <name>\n"
+            printf "    plugin reinstall <name>\n\n"
+
+        ;;
+
     esac
 }
 
@@ -363,6 +550,52 @@ _rex_load_plugins
 # SHELL PROMPT
 # ============================================================
 export PS1="\[${C_CYAN}\][Rex]\[${C_RESET}\] \[${C_WHITE}\]\W\[${C_RESET}\] \[${C_GREEN}\]▶\[${C_RESET}\] "
+
+# ============================================================
+# HOME SCREEN
+# ============================================================
+
+home() {
+    clear
+
+    printf "${C_CYAN}${C_BOLD}"
+    printf '  ██████╗ ███████╗██╗  ██╗\n'
+    printf '  ██╔══██╗██╔════╝╚██╗██╔╝\n'
+    printf '  ██████╔╝█████╗   ╚███╔╝ \n'
+    printf '  ██╔══██╗██╔══╝   ██╔██╗ \n'
+    printf '  ██║  ██║███████╗██╔╝ ██╗\n'
+    printf '  ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝\n'
+
+    printf "${C_WHITE}"
+    printf '   ╔═╗╔╦╗╔═╗╦═╗╔╦╗╔═╗╔═╗\n'
+    printf '   ╚═╗║║║╠═╣╠╦╝ ║ ║ ║╚═╗\n'
+    printf '   ╚═╝╩ ╩╩ ╩╩╚═ ╩ ╚═╝╚═╝\n'
+
+    printf "${C_RESET}\n"
+
+    printf "  ${C_DIM}Welcome back to ${C_RESET}${C_CYAN}${C_BOLD}RexSmartOS${C_RESET}\n"
+    printf "  ${C_DIM}Custom Termux Environment · v%s${C_RESET}\n\n" "${REX_VERSION:-1.0}"
+
+
+    printf "  ${C_CYAN}${C_BOLD}╔════════════════════════════════════╗${C_RESET}\n"
+    printf "  ${C_CYAN}${C_BOLD}║          RexSmartOS Home           ║${C_RESET}\n"
+    printf "  ${C_CYAN}${C_BOLD}╚════════════════════════════════════╝${C_RESET}\n\n"
+
+
+    printf "  ${C_GREEN}✔${C_RESET} System Ready\n"
+    printf "  ${C_GREEN}✔${C_RESET} Shell Environment Loaded\n"
+    printf "  ${C_GREEN}✔${C_RESET} Plugins Initialized\n\n"
+
+
+    printf "  ${C_WHITE}Commands:${C_RESET}\n"
+    printf "  ${C_GREEN}rexos-help${C_RESET}     Show available commands\n"
+    printf "  ${C_GREEN}rexos-checkupdate${C_RESET}  Check system update\n"
+    printf "  ${C_GREEN}plugin list${C_RESET}    Show installed plugins\n\n"
+
+
+    printf "  ${C_DIM}────────────────────────────────────${C_RESET}\n"
+    printf "  ${C_CYAN}RexSmartOS${C_RESET} is ready.\n\n"
+}
 
 # ============================================================
 # END OF REXSMARTOS ENGINE
