@@ -1,6 +1,19 @@
-REX_NAME="RexSmartOS"
-REX_VERSION="0.1"
+# ============================================================
+# RexSmartOS — Runtime Configuration (.rexrc)
+# Loaded by .bashrc on every session. Config values only.
+# ============================================================
 
+# ── OS Identity ──────────────────────────────────────────────
+REX_NAME="RexSmartOS"
+REX_VERSION="1.0"
+
+# ── Repository (GitHub Raw URL, no trailing slash) ───────────
+# Ganti USERNAME dan REPO dengan akun GitHub kamu.
 REX_REPO="https://raw.githubusercontent.com/rexstudiooriginal/RexSmartOS/main"
 
+# ── Local Storage ─────────────────────────────────────────────
 REX_HOME="$HOME/.rex"
+
+# ── Derived Endpoints (auto dari REX_REPO) ───────────────────
+REX_UPDATE_URL="${REX_REPO}/version.txt"
+REX_PLUGIN_URL="${REX_REPO}/plugins"
