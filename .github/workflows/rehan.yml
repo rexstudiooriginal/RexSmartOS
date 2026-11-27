@@ -1,6 +1,9 @@
 name: Load Test monbooth.my.id
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       duration:
