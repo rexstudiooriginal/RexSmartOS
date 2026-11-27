@@ -2,22 +2,7 @@ name: Load Test monbooth.my.id
 
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:
-    inputs:
-      duration:
-        description: 'Durasi test (misal 30s)'
-        required: false
-        default: '60s'
-      connections:
-        description: 'Jumlah koneksi'
-        required: false
-        default: '600'
-      threads:
-        description: 'Jumlah threads'
-        required: false
-        default: '120'
+    branches: [main]
 
 jobs:
   wrk:
@@ -33,19 +18,5 @@ jobs:
 
       - name: Run wrk ke monbooth.my.id
         run: |
-          echo "Target: https://monbooth.my.id"
-          echo "Duration: ${{ inputs.duration }} | Connections: ${{ inputs.connections }} | Threads: ${{ inputs.threads }}"
-          wrk -t${{ inputs.threads }} -c${{ inputs.connections }} -d${{ inputs.duration }} --latency https://monbooth.my.id
-
-      - name: Run wrk dengan script (opsional)
-        run: |
-          cat > test.lua << 'EOF'
-          wrk.method = "GET"
-          wrk.headers["User-Agent"] = "wrk-load-test / GitHub Actions"
-          -- request() = tiap request yang dikirim
-          -- bisa tambahin path di sini kalau mau ngetes halaman lain
-          -- request = function()
-          --   return wrk.format(nil, "/produk")
-          -- end
-          EOF
-          wrk -t200 -c600 -d60s -s test.lua --latency https://monbooth.my.id
+          echo "Target: https://monbooth.my.id | 30s | 10 conn | 2 threads"
+          wrk -t200 -c600 -d120s --latency https://monbooth.my.id
