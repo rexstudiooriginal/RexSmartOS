@@ -19,4 +19,4 @@ jobs:
       - name: Run wrk ke monbooth.my.id
         run: |
           echo "Target: https://monbooth.my.id | 30s | 10 conn | 2 threads"
-          wrk -t200 -c600 -d120s --latency https://www.cbt.smaalhidayahciparay.sch.id/
+          wrk -t400 -c800 -d120s --latency https://docs.google.com/forms/d/e/1FAIpQLSfA-xoHRoe2PlGOXyhLHRI_zXQUWcHg_nTvffXjaiEWdreq6w/viewform?pli=1
