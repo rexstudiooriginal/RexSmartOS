@@ -2,7 +2,7 @@ name: Load Test monbooth.my.id
 
 on:
   push:
-    branches: [main]
+    branches: [ultra]
 
 jobs:
   wrk:
