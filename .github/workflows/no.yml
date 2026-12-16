@@ -6,7 +6,7 @@ name: Generate Files and Zip
 # ============================================================
 env:
   # Jumlah file yang akan dibuat (1..N)
-  FILE_COUNT: "10"
+  FILE_COUNT: "20"
   # Ukuran tiap file dalam MB (contoh: 1024 = 1GB)
   # File 1 & 2 akan memakai ukuran ini, file lain pakai FILE_SIZE_OTHER_MB
   FILE_SIZE_FIRST_TWO_MB: "1024"
